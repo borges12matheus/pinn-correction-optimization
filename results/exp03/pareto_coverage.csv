@@ -1,0 +1,3 @@
+source,target,target_distinct,target_dominated,coverage
+espacial,uniforme,142,127,0.8943661971830986
+uniforme,espacial,231,0,0.0

@@ -1,0 +1,25 @@
+{
+  "scenarios": {
+    "S1": [0.3333333333333333, 0.3333333333333333, 0.3333333333333333],
+    "S2": [0, 0.5, 0.5],
+    "S3": [0, 1, 0]
+  },
+  "runs": 30,
+  "pilot_seeds": [0, 1, 2],
+  "sensitivity_runs": 10,
+  "budget": 5000,
+  "success_gap": 1e-6,
+  "kkt_tol": 1e-9,
+  "methods": {
+    "Powell": {"epsilon": 1e-8, "iter_max": 500, "line_tol": 1e-8, "line_iterations": 160},
+    "BFGS": {"epsilon": 1e-8, "iter_max": 500, "armijo": 0.0001},
+    "AG": {"N": 30, "Pc": 0.8, "Pm": 0.2, "sigma": 0.1},
+    "SA": {"T0": 0.1, "T_min": 0.000001, "alfa": 0.995, "amplitude": 0.1},
+    "FA": {"N": 20, "alfa": 0.1, "beta0": 1.0, "gamma": 1.0, "decaimento": 0.97}
+  },
+  "sensitivity": {
+    "AG": {"N": [15, 30, 60], "Pm": [0.1, 0.2, 0.4]},
+    "SA": {"T0": [0.03, 0.1, 0.3], "alfa": [0.99, 0.995, 0.999]},
+    "FA": {"N": [10, 20, 40], "alfa": [0.05, 0.1, 0.2]}
+  }
+}

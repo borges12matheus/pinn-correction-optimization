@@ -1,0 +1,194 @@
+{
+  "created_at": "2026-12-12T21:12:14.050051-03:00",
+  "git_commit": "68bf20fc604ec8a71e6022198f29f17000110c20",
+  "git_worktree": "D notebooks/dataset_bfs_2d_study_ercoftac.ipynb\n M notebooks/exp00_discovery.ipynb\n M notebooks/exp01_global_uniform.ipynb\n D notebooks/pinn_bfs2d_corrector.ipynb\n?? configs/\n?? notebooks/exp02_spatial_correction.ipynb\n?? src/classical_methods/\n?? src/heuristic_methods/\n?? src/pinn_optimization/benchmark.py\n?? src/pinn_optimization/benchmark_report.py\n?? src/pinn_optimization/benchmark_solvers.py\n?? src/pinn_optimization/exp03_data.py\n?? src/pinn_optimization/quadratic_problem.py\n?? src/pinn_optimization/reference_active_set.py",
+  "sha256": {
+    "data/exp00/bfs_fields.parquet": "56f510b455ab6d6cfd883121b58e2e2263234ac278d487d2e1daf9c77d731b46",
+    "data/dns/profiles_comparative.csv": "dc6afbcc2f132b94854e3ce3f2dece0365cbf681b1ecaf6639073f63cc61ac69",
+    "notebooks/exp00_discovery.ipynb": "3661e56c6088f9099ed5beecc083e056ae6cc509b90bb7bdb749bba210b28519",
+    "notebooks/exp01_global_uniform.ipynb": "e295ad4153c2a7321a87c54f4c635dab31089e8266bc2ddbd8f197f2f020037c",
+    "notebooks/exp02_spatial_correction.ipynb": "e6d235fd4a2539822c7ef77806502e606aae499b9c9bec543cf70c09a1a089d4",
+    "src/classical_methods/busca_unidimensional.py": "5c190ca632ae988308f5b43e68ecf9f0d0d1fae8ebcf0fe8908c70bf604998cc",
+    "src/classical_methods/limites.py": "b5ff926c30f5d0e2b9ab71b87b4de8c360981ffe377db432397f0740f3570aae",
+    "src/classical_methods/metrica_variavel.py": "94f99f0ba71e448077cc3ac0b98cc7a5b8f279dd77a53d0a29e8d170208294ed",
+    "src/classical_methods/newton.py": "6b3652cf0e64816d73469b29183a274563b261768559ecceef8d4b24235c8cb1",
+    "src/classical_methods/powell.py": "f34efd2276999303bf3899e8aa105274a932b51f5580197adb814ccde8bf8ca3",
+    "src/heuristic_methods/colonia_vagalumes.py": "db55f49c3d7a3bbe43db98fa8bcb6a9008c15e694b593c04229199cf32e6d10e",
+    "src/heuristic_methods/geneticos.py": "e31a6bbfd266959699b200b59aa34a2425b81608cd2126fd5d1c7a2166968ecd",
+    "src/heuristic_methods/recozimento_simulado.py": "d915c92a159e2cfaffa7fd7fd67f1a7c57d1c7d99d295863e4873f3a64ee6af0",
+    "src/pinn_optimization/__init__.py": "d2c0d54c474e490285ec517ad1417772f9b11554f79a662de92f4f35cca08a8f",
+    "src/pinn_optimization/benchmark.py": "253abbbde8f9039cd65880f1336b46f6f5b27aeadc658c6c19b2135bfce5c581",
+    "src/pinn_optimization/benchmark_report.py": "dc7bae9f793f6a9e1cc0f24621a1d5ff885bad358e0e45035284f5d3c4c8dacf",
+    "src/pinn_optimization/benchmark_solvers.py": "372cf07dbdebc8dd3958e8fe6c3d9753f05bcc7512e819ed3df5ea1fbff23474",
+    "src/pinn_optimization/exp03_data.py": "4e58c4ae54fe07969e1f84288e2802272f41bd87be1fa8a4d97b41d7b2f3ebc5",
+    "src/pinn_optimization/global_uniform.py": "138cf7e7ccb4b88a51c933f2920c13ae03e62da56f8423e6800d8c609aeef749",
+    "src/pinn_optimization/gradients.py": "6072ebfb419f169fce218a3bf0a3f94562f74b0c2fea80fcf36f93461fe4dd6a",
+    "src/pinn_optimization/plots.py": "6648e22343afcf6db3501e42f73bdfb52ac0b11dd70f1988d3ce8b3aab7b8671",
+    "src/pinn_optimization/quadratic_problem.py": "34fc7882fb6a4858adadd362260458de06786c93998a8ccf67b737a9e96421a4",
+    "src/pinn_optimization/reference_active_set.py": "172cac99f1e5ffb6cef7ddade9d223801125cc2f1d6233c552944fdb62728671",
+    "src/pinn_optimization/wall.py": "29d8f628460f4b07cc29b9d9b7c05d8bfc887d047f8fcc5d502490b245eabce6",
+    "pyproject.toml": "2c074045b3af259087cc11250489d2eff6f189afa6b4dfcca3722d4ca78e7c6c",
+    "uv.lock": "9f906ab5ef918dcf970608776d9d978d409fa1ecd59494ca61fb0aa053875d7a"
+  },
+  "case": {
+    "name": "BFS",
+    "Re_H": 5100,
+    "H": 1.0,
+    "U0": 1.0,
+    "pinn": "pinn_cont_base_20261113_213258",
+    "seed": 42,
+    "provenance": "EXP-00 e protocolo EXP-01; entradas de referência são os campos exportados."
+  },
+  "scales": {
+    "E_fine": 0.0002318788671094286,
+    "E_cont": 0.00022224296026880647,
+    "E_DNS": 0.0006863576105351154
+  },
+  "mask_size": {
+    "fine": 49941,
+    "continuity": 49869
+  },
+  "dns_calibration": [
+    -3.0,
+    6.0,
+    15.0
+  ],
+  "dns_reserved": [
+    4.0,
+    10.0,
+    19.0
+  ],
+  "equivalence_tolerance": {
+    "atol": 1e-10,
+    "rtol": 1e-08
+  },
+  "historical_exp01": {
+    "reported_lambda": 0.92241034,
+    "reported_F": 0.544848,
+    "current_lambda": 0.9224688730425042,
+    "current_F": 0.5447949205894737,
+    "scales_current": {
+      "E_fine": 0.00023187886710942862,
+      "E_cont": 0.00022224296026880638,
+      "E_DNS": 0.0006863576105351152
+    }
+  },
+  "environment": {
+    "python": "3.10.20",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "cpu": "AMD Ryzen 5 5500",
+    "logical_cpus": 12,
+    "thread_env": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": null,
+      "MKL_NUM_THREADS": null
+    },
+    "packages": {
+      "numpy": "2.2.6",
+      "pandas": "2.3.3",
+      "scipy": "1.15.3",
+      "pyarrow": "25.0.1",
+      "matplotlib": "3.10.9"
+    }
+  },
+  "config": {
+    "scenarios": {
+      "S1": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "S2": [
+        0,
+        0.5,
+        0.5
+      ],
+      "S3": [
+        0,
+        1,
+        0
+      ]
+    },
+    "runs": 30,
+    "pilot_seeds": [
+      0,
+      1,
+      2
+    ],
+    "sensitivity_runs": 10,
+    "budget": 5000,
+    "success_gap": 1e-06,
+    "kkt_tol": 1e-09,
+    "methods": {
+      "Powell": {
+        "epsilon": 1e-08,
+        "iter_max": 500,
+        "line_tol": 1e-08,
+        "line_iterations": 160
+      },
+      "BFGS": {
+        "epsilon": 1e-08,
+        "iter_max": 500,
+        "armijo": 0.0001
+      },
+      "AG": {
+        "N": 30,
+        "Pc": 0.8,
+        "Pm": 0.2,
+        "sigma": 0.1
+      },
+      "SA": {
+        "T0": 0.1,
+        "T_min": 1e-06,
+        "alfa": 0.995,
+        "amplitude": 0.1
+      },
+      "FA": {
+        "N": 20,
+        "alfa": 0.1,
+        "beta0": 1.0,
+        "gamma": 1.0,
+        "decaimento": 0.97
+      }
+    },
+    "sensitivity": {
+      "AG": {
+        "N": [
+          15,
+          30,
+          60
+        ],
+        "Pm": [
+          0.1,
+          0.2,
+          0.4
+        ]
+      },
+      "SA": {
+        "T0": [
+          0.03,
+          0.1,
+          0.3
+        ],
+        "alfa": [
+          0.99,
+          0.995,
+          0.999
+        ]
+      },
+      "FA": {
+        "N": [
+          10,
+          20,
+          40
+        ],
+        "alfa": [
+          0.05,
+          0.1,
+          0.2
+        ]
+      }
+    }
+  },
+  "preparation_elapsed_s": 3.950428103999002
+}

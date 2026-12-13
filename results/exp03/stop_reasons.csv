@@ -1,0 +1,17 @@
+scenario,method,stop_reason,runs
+S1,AG,orcamento,30
+S1,BFGS,tolerancia,30
+S1,FA,orcamento,30
+S1,Powell,tolerancia,30
+S1,SA,temperatura_minima,30
+S2,AG,orcamento,30
+S2,BFGS,tolerancia,30
+S2,FA,orcamento,30
+S2,Powell,tolerancia,30
+S2,SA,temperatura_minima,30
+S3,AG,orcamento,30
+S3,BFGS,tolerancia,30
+S3,FA,orcamento,30
+S3,Powell,orcamento,1
+S3,Powell,tolerancia,29
+S3,SA,temperatura_minima,30
