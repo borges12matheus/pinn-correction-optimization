@@ -1,7 +1,7 @@
 # Fdb version 4
-["pdflatex"] 1797286559.28208 "/home/matheus/Documentos/Mestrado/otimizacao_classica/scripts/trabalho_artigo/pinn_optimization/docs/Artigo_latex/artigo_otimizacao_disciplina.tex" "artigo_otimizacao_disciplina.pdf" "artigo_otimizacao_disciplina" 1797286560.14898 0
+["pdflatex"] 1797291438.68525 "/home/matheus/Documentos/Mestrado/otimizacao_classica/scripts/trabalho_artigo/pinn_optimization/docs/Artigo_latex/artigo_otimizacao_disciplina.tex" "artigo_otimizacao_disciplina.pdf" "artigo_otimizacao_disciplina" 1797291439.60572 0
   "/etc/texmf/web2c/texmf.cnf" 1786584674.04523 475 c0e671620eb5563b2130f56340a5fde8 ""
-  "/home/matheus/Documentos/Mestrado/otimizacao_classica/scripts/trabalho_artigo/pinn_optimization/docs/Artigo_latex/artigo_otimizacao_disciplina.tex" 1797286559.16395 49378 1942b80ba0ad8fe6b5c463491a2cb74a ""
+  "/home/matheus/Documentos/Mestrado/otimizacao_classica/scripts/trabalho_artigo/pinn_optimization/docs/Artigo_latex/artigo_otimizacao_disciplina.tex" 1797291438.55646 49853 d406e4480add4120c684356bcdacc80f ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecbx0800.tfm" 1136768653 3584 269b66e921ba58750c12f7f1c8ea3ebd ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecbx1000.tfm" 1136768653 3584 2d666ecf6d466d8b007246bc2f94d9da ""
@@ -227,9 +227,9 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1790729059.41027 5349216 bf3a80e68d946c7acd95ff030fd9bb63 ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1786584766 6832027 5949a1306379d3b91135fdea1fa0e0c5 ""
-  "artigo_otimizacao_disciplina.aux" 1797286560.03366 12530 5d0e51364f9fb670c0c98a7498651950 "pdflatex"
-  "artigo_otimizacao_disciplina.out" 1797286560.03566 4579 483644a2080449f14ea95cf3e7a5738d "pdflatex"
-  "artigo_otimizacao_disciplina.tex" 1797286559.16395 49378 1942b80ba0ad8fe6b5c463491a2cb74a ""
+  "artigo_otimizacao_disciplina.aux" 1797291439.48524 12530 9814da78c0e7f5cb93da466e7eea9bc4 "pdflatex"
+  "artigo_otimizacao_disciplina.out" 1797291439.48724 4579 483644a2080449f14ea95cf3e7a5738d "pdflatex"
+  "artigo_otimizacao_disciplina.tex" 1797291438.55646 49853 d406e4480add4120c684356bcdacc80f ""
   "figures/convergencia_disciplina_S1.pdf" 1797281365.60114 278942 fae1ae8937651ed5e5b67efc39efe11a ""
   "figures/exp04_pareto.pdf" 1797281365.6119 275800 bcff24f585734de751ec57df83107fd2 ""
   "figures/lambda_axial_disciplina.pdf" 1797281365.6117 12802 e8008ba0b77a0a053966040920817a3f ""

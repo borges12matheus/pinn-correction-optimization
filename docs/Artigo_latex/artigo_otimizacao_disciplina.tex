@@ -481,9 +481,9 @@ probabilidade \(0{,}2\) e índice \(\eta_m=20\). \\
 \section{Implementação computacional e protocolo}\label{sec:protocolo}
 
 \subsection{Ambiente e organização dos códigos}
-Os registros do EXP-03 histórico e da rodada pareada Newton--BFGS
-identificam o mesmo modelo de processador (AMD Ryzen 5 5500),
-Linux \texttt{7.0.0-44-generic} de 64 bits e Python 3.10.20.
+Os experimentos foram executados em uma máquina equipada
+com processador AMD Ryzen 5 5500, 32~GB de memória RAM,
+sistema operacional Linux \texttt{7.0.0-44-generic} de 64 bits e Python 3.10.20.
 Em ambos, o OpenBLAS usou uma thread. Na rodada pareada, os limites
 para OpenMP e Intel Math Kernel Library (MKL) também foram fixados
 em uma thread. O EXP-04 registra o mesmo modelo de processador,
@@ -497,12 +497,20 @@ e \path{src/heuristic_methods}. Os módulos em
 certificam a referência e instrumentam as execuções. No EXP-03 e
 no EXP-04, as buscas unidimensionais, a seleção evolutiva e a
 ordenação por dominância são implementadas nos módulos do projeto.
-NumPy 2.2.6 fornece operações matriciais, fatorações e solução de
-sistemas. SciPy 1.15.3 fornece triangulação e interpolação dos
-campos. O notebook exploratório do EXP-02 usou mínimos quadrados
-restritos da SciPy. Para produzir os resultados deste artigo,
-os EXP-03 e EXP-04 remontaram os resíduos a partir dos campos
-exportados e recalcularam os mínimos com os métodos locais.
+A biblioteca NumPy 2.2.6 foi utilizada para operações matriciais,
+cálculo de gradientes espaciais, fatorações e resolução de
+sistemas lineares. A SciPy 1.15.3 foi empregada na triangulação
+e interpolação espacial dos campos de velocidade. 
+
+Na etapa exploratória do EXP-02, utilizou-se a rotina de mínimos
+quadrados restritos da SciPy exclusivamente para a validação
+preliminar dos resultados. Nos experimentos EXP-03 e EXP-04,
+os resíduos foram reconstruídos a partir dos campos de velocidade
+exportados, e os problemas de otimização foram resolvidos por
+meio de algoritmos implementados integralmente pelo autor,
+sem o emprego de rotinas prontas de otimização. Todos os
+resultados apresentados neste artigo decorrem dessas
+implementações próprias.
 
 \subsection{Redução e referência independente}
 A fatoração QR de \([A_i\;r_i]/\sqrt{S_i}=\mathcal Q_i\mathcal R_i\)
@@ -951,15 +959,16 @@ A fast and elitist multiobjective genetic algorithm: NSGA-II.
 
 \appendix
 \section{Códigos-fonte e reprodução}\label{ap:reproducao}
-O material de reprodução desta versão está organizado na cópia
-local do projeto. O \path{docs/Artigo_latex/README.md} identifica
-as dependências, os arquivos de entrada e os comandos para repetir
-os experimentos e compilar o artigo. As configurações usadas são
+Os códigos, as configurações e os resultados necessários à
+reprodução dos experimentos estão disponíveis no repositório \url{https://github.com/borges12matheus/pinn-correction-optimization}.
+O arquivo \path{docs/Artigo_latex/README.md} descreve as
+dependências, os arquivos de entrada e os comandos necessários
+para reproduzir os experimentos e compilar o artigo.
+As configurações utilizadas encontram-se em
 \path{configs/exp03.json}, \path{configs/exp03_newton.json} e
-\path{configs/exp04.json}. Os metadados e resultados ficam em
-\path{results/exp03}, \path{results/exp03_newton} e
-\path{results/exp04}. A disponibilidade pública da versão
-correspondente dos códigos deve ser confirmada para a entrega.
+\path{configs/exp04.json}. Os respectivos metadados e resultados
+estão organizados nos diretórios \path{results/exp03},
+\path{results/exp03_newton} e \path{results/exp04}.
 
 Na raiz do projeto, regeneram-se os elementos do artigo a partir
 dos resultados arquivados e compila-se o documento com os comandos
