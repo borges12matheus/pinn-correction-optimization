@@ -1,0 +1,1054 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[utf8]{inputenc}
+
+\usepackage[T1]{fontenc}
+
+\usepackage[brazil]{babel}
+
+\usepackage{amsmath, amssymb, amsfonts}
+
+\usepackage{graphicx}
+
+\usepackage{geometry}
+
+\usepackage{tikz}
+
+\usepackage{wrapfig}
+
+\usepackage{float}
+
+\usepackage{microtype}
+
+\usepackage{siunitx}
+
+\usepackage{enumitem}
+
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Otimização multiobjetivo da correção espacial de campos de velocidade por redes neurais informadas pela física},pdfauthor={Matheus da Silva Borges}}
+
+\usetikzlibrary{arrows.meta, decorations.pathmorphing, decorations.pathreplacing}
+
+\geometry{top=2cm, bottom=2cm, left=2cm, right=2cm}
+
+\pagestyle{plain}
+\raggedbottom
+
+% Definição de teoremas e ambientes
+
+\newtheorem{teorema}{Teorema}[section]
+
+\newtheorem{lema}[teorema]{Lema}
+
+\newtheorem{proposicao}[teorema]{Proposição}
+
+\newtheorem{corolario}[teorema]{Corolário}
+
+\newtheorem{definicao}[teorema]{Definição}
+
+\newtheorem{exercicio}[teorema]{Exercício}
+
+\newtheorem{exemplo}[teorema]{Exemplo}
+
+\newtheorem{observacao}[teorema]{Observação}
+
+\newenvironment{demonstracao}{\noindent\textbf{Demonstração:}}{\hfill $\Box$}
+
+\newcommand{\fontedafigura}[1]{\par\smallskip{\footnotesize\centering Fonte: #1\par}}
+
+\begin{document}
+
+\noindent
+\includegraphics[scale=0.5]{figures/logoPPGMO.jpg}%
+\hfill
+\includegraphics[scale=0.25]{figures/ufcat.jpg}\par
+\vspace{-1.5cm}
+
+\begin{center}
+{\scriptsize
+\textbf{UNIVERSIDADE FEDERAL DE CATALÃO}\\[0.1cm]
+\textbf{INSTITUTO DE MATEMÁTICA E TECNOLOGIA}\\[0.1cm]
+\textbf{PROGRAMA DE PÓS-GRADUAÇÃO EM MODELAGEM E OTIMIZAÇÃO}\\[0.1cm]
+\textbf{PROF.: ROMES ANTONIO BORGES - 2026/02}\\[0.1cm]
+\textcolor{blue}{romes@ufcat.edu.br}\\[0.1cm]
+\textcolor{blue}{Av. Dr. Lamartine Pinto de Avelar, n° 1120 - Setor Universitário - C.P. 536 - CEP: 75704-020}\\[0.1cm]
+\textcolor{blue}{Telefones: (64) 3441-5316 / 3441-5320 - www.imtec.ufcat.edu.br - E-mail: imtec@ufcat.edu.br}
+}
+\end{center}
+
+\vspace{0.3cm}
+
+\begin{center}
+
+    \large{\textbf{Trabalho Final de Otimização Clássica} }
+
+\end{center}
+
+\hrulefill
+
+% --- Bloco de Título Estilo Artigo ---
+
+\begin{center}
+
+    \vspace{0.6cm}
+
+    {\LARGE \bfseries Otimização multiobjetivo da correção espacial de campos de velocidade por redes neurais informadas pela física\\[0.15cm]
+    \large Comparação de métodos clássicos e meta-heurísticos}
+
+    \vspace{0.4cm}
+
+    {\large Matheus da Silva Borges} \\
+
+    {\small \texttt{matheussilva.borges@discente.ufcat.edu.br} \quad\textbar\quad 14 de dezembro de 2026}
+
+\end{center}
+
+\vspace{0.3cm}
+
+\hrule
+
+\vspace{0.3cm}
+
+\begin{abstract}
+\noindent Em um escoamento sobre degrau descendente, a intensidade
+da correção de velocidade pode afetar de formas distintas
+a fidelidade numérica perto do degrau e a jusante. A otimização
+ajustou cinco intensidades axiais da correção fornecida por uma
+rede neural informada pela física (PINN) previamente treinada. Três objetivos mediram
+o erro frente à malha refinada, a divergência e a discrepância frente
+à simulação numérica direta (DNS). Foram comparados seis métodos
+escalares em 540 execuções. Um experimento separado comparou soma
+ponderada e otimização vetorial por ordenação de não dominância.
+Ao priorizar continuidade e DNS, a correção espacial reduziu o
+objetivo ponderado em 2,84\% e o erro quadrático médio (MSE, \emph{Mean Squared Error})
+nos perfis DNS reservados em 4,45\% frente à correção uniforme otimizada, com
+aumento do erro frente à malha refinada. A PINN integral registrou
+o menor erro reservado nesse cenário. Newton com conjunto ativo
+atingiu o alvo nas 90 execuções e usou menos avaliações que o método
+de Broyden--Fletcher--Goldfarb--Shanno (BFGS). Na análise multiobjetivo,
+a comparação entre a grade de pesos e o arquivo da busca vetorial
+dependeu da distribuição dos pontos de referência.
+
+\smallskip
+\noindent\textbf{Palavras-chave}\quad Otimização com restrições,
+PINN, métodos clássicos, meta-heurísticas, escoamento sobre degrau.
+\end{abstract}
+
+\hrule
+\vspace{0.4cm}
+
+\section{Introdução}
+No escoamento sobre degrau descendente (\emph{backward-facing
+step}, BFS), a expansão abrupta separa o escoamento e produz
+uma região de recirculação antes do recolamento \cite{le}. Na
+dinâmica dos fluidos computacional (CFD), isso motiva examinar
+quanto da correção de velocidade convém aplicar em cada região.
+A rede neural informada pela física (PINN) já foi treinada e
+seu campo de velocidade permanece fixo. A malha refinada (Fine)
+fornece uma referência de discretização das equações de
+Navier--Stokes com médias de Reynolds (RANS), enquanto a simulação
+numérica direta (DNS) fornece perfis de referência em estações
+do escoamento.
+
+A investigação foi orientada por duas questões centrais. A primeira
+busca compreender em quais condições a variação espacial da intensidade
+da correção melhora o compromisso entre a fidelidade à malha refinada,
+a satisfação da equação de continuidade e a concordância com os dados
+de DNS. A segunda busca determinar o custo computacional e a precisão
+dos diferentes métodos de otimização na obtenção de soluções para
+esse problema.
+
+Para responder a essas questões, a investigação foi estruturada em
+cinco etapas experimentais complementares. Inicialmente, o EXP-00
+contemplou o alinhamento dos campos de velocidade e a preparação dos
+perfis DNS. Em seguida, o EXP-01 estabeleceu uma referência uniforme
+por meio do ajuste de uma única intensidade de correção para todo o
+domínio. No EXP-02, a intensidade passou a variar em cinco nós axiais,
+permitindo avaliar os efeitos da modulação espacial. O EXP-03
+concentrou-se na comparação do custo computacional e da precisão dos
+métodos de otimização em cenários com pesos fixos. Por fim, o EXP-04
+ampliou a análise para o contexto multiobjetivo, comparando os
+compromissos obtidos por soma ponderada e por otimização vetorial
+direta com o algoritmo genético de ordenação por não dominância,
+versão II (NSGA-II).
+
+A Seção~\ref{sec:formulacao} reúne a revisão e a formulação.
+As Seções~\ref{sec:metodos} e~\ref{sec:heuristicas} descrevem os
+métodos, e a Seção~\ref{sec:protocolo} detalha a implementação e o
+protocolo. Os resultados e as conclusões são apresentados nas
+Seções~\ref{sec:resultados} e~\ref{sec:conclusoes}.
+
+\section{Revisão da literatura e formulação do problema}\label{sec:formulacao}
+
+\subsection{Revisão da literatura}
+Trabalhos anteriores usaram DNS para aprender discrepâncias em
+modelos RANS \cite{wang} e incorporaram restrições físicas a
+redes para problemas de escoamento \cite{raissi,sun}. Borges,
+Moura Jr. e Vedovotto \cite{borges} estudaram a reconstrução de
+campos RANS com regularização pela continuidade em outro
+número de Reynolds, motivando o ajuste da intensidade da correção.
+
+A soma ponderada expressa prioridades entre objetivos
+\cite{marler}. A estrutura quadrática convexa permite certificar
+os mínimos escalares \cite{boyd} e avaliar o custo de métodos
+com e sem gradiente. O NSGA-II \cite{deb} oferece uma comparação direta de compromissos
+multiobjetivo.
+
+\subsection{Geometria e intensidade da correção}
+O domínio bidimensional da Figura~\ref{fig:geometria-bfs} tem
+entrada em \(x/h=-3\), degrau em \(x/h=0\) e saída em \(x/h=19\).
+A parede superior está em \(y/h=6\), e a inferior desce de
+\(y/h=1\) para \(y/h=0\). A malha exportada na etapa de preparação (EXP-00) cobre a região fluida.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.53cm,y=.54cm,font=\small,>=Stealth]
+  \fill[gray!25] (-3,0) rectangle (0,1);
+  \fill[blue!6] (-3,1) -- (0,1) -- (0,0) -- (19,0)
+    -- (19,6) -- (-3,6) -- cycle;
+  \draw[thick] (-3,1) -- (0,1) -- (0,0) -- (19,0);
+  \draw[thick] (-3,6) -- (19,6) node[midway,above] {Parede superior};
+  \draw[dashed] (-3,1) -- (-3,6) node[midway,right=2pt] {Entrada};
+  \draw[dashed] (19,0) -- (19,6) node[midway,right] {Saída};
+  \node[font=\scriptsize] at (-1.5,.5) {Sólido};
+  \draw[->,thick] (1,3.4) -- (7,3.4) node[midway,above] {Sentido do escoamento};
+  \draw[->] (-3,-.7) -- (20.2,-.7) node[right] {\(x/h\)};
+  \foreach \x in {-3,0,19}
+    \draw (\x,-.58) -- (\x,-.82) node[below] {\(\x\)};
+  \draw[->] (-4.5,0) -- (-4.5,6.6) node[above] {\(y/h\)};
+  \foreach \y in {0,1,6}
+    \draw (-4.38,\y) -- (-4.62,\y) node[left] {\(\y\)};
+\end{tikzpicture}
+\caption{Domínio nominal do escoamento bidimensional sobre o degrau
+  (BFS), em coordenadas adimensionais. A área sombreada em cinza
+  indica a região sólida.}
+\label{fig:geometria-bfs}
+\fontedafigura{Elaboração própria com base no domínio exportado no EXP-00 (2026).}
+\end{figure}
+
+Em cada posição axial, a intensidade define a fração da diferença
+entre a PINN e o campo de malha grossa a aplicar. O valor zero
+recupera o campo de malha grossa, e o valor um recupera a PINN
+integral. Valores intermediários permitem atenuar a contribuição
+da rede em regiões específicas.
+\begin{equation}
+\mathbf U_\theta=\mathbf U_{\rm Coarse}+
+\lambda(x/h)(\mathbf U_{\rm PINN}-\mathbf U_{\rm Coarse}),\qquad
+\lambda(x/h)=\sum_{j=1}^{5}\theta_j B_j(x/h),\qquad 0\le\theta_j\le1.
+\label{eq:reconstrucao}
+\end{equation}
+\(\mathbf U=(u,v)\) é o vetor velocidade, com componentes escaladas
+pela velocidade de referência \(U_0\). \(\mathbf U_{\rm Coarse}\) e \(\mathbf U_{\rm PINN}\)
+são os campos alinhados da malha grossa e da rede, e
+\(\mathbf U_\theta\) é o campo corrigido. \(x\) é a coordenada axial,
+\(y\) a transversal e \(h\) a altura do degrau.
+Cada \(\theta_j\) determina a intensidade no nó \(j\).
+As bases \(B_j\) valem um no próprio nó e zero nos demais, com
+interpolação linear por trechos em \(x/h=-3,0,4,10,19\). Bases não
+negativas com soma um mantêm \(\lambda\) na caixa unitária.
+Cinco valores iguais recuperam a família uniforme. Sua inclusão
+na família espacial garante \(F^*_{\rm espacial}\le F^*_{\rm uniforme}\)
+para os mesmos pesos. Erros individuais e o erro quadrático médio (MSE, \emph{Mean
+Squared Error}) nos perfis reservados podem aumentar.
+
+\subsection{Três medidas de qualidade}
+A qualidade do campo corrigido é avaliada sob três aspectos
+complementares: a fidelidade à solução obtida na malha refinada,
+a satisfação da equação de continuidade e a concordância com os
+perfis de velocidade provenientes da DNS.
+
+Para avaliar a fidelidade à malha refinada, utiliza-se o erro Fine,
+definido pela média dos quadrados das diferenças vetoriais entre
+os campos corrigido e refinado, considerando a máscara comum de
+velocidades válidas \(\mathcal I_f\), com \(N_f=49\,941\) pontos.
+Por sua vez, a satisfação da equação de continuidade é avaliada
+por meio do resíduo de divergência do campo corrigido. Para isso,
+emprega-se o operador de diferenças finitas \(D_h\) na malha
+adimensional, considerando a máscara \(\mathcal I_c\), composta
+por \(N_c=49\,869\) estênceis válidos. Essas duas medidas são
+expressas por
+\begin{align}
+E_{\rm Fine}(\theta)&=\frac{1}{N_f}\sum_{k\in\mathcal I_f}
+  \|\mathbf U_{\theta,k}-\mathbf U_{{\rm Fine},k}\|_2^2,\\
+E_{\rm cont}(\theta)&=\frac{1}{N_c}\sum_{k\in\mathcal I_c}
+  \big[(D_h\mathbf U_\theta)_k\big]^2 .
+\end{align}
+Ressalta-se que a redução do resíduo de continuidade representa
+uma melhoria em um aspecto específico da consistência física
+do escoamento, sem garantir, por si só, a satisfação das demais
+equações governantes.
+
+Complementarmente, a concordância com a DNS é avaliada mediante
+a comparação dos perfis de velocidade em estações específicas
+do domínio. Para cada estação \(s\), componente \(m\in\{u,v\}\)
+e ponto \(i\), define-se \(e_{smi}\) como a diferença entre a
+velocidade corrigida, interpolada linearmente nas coordenadas
+da DNS, e o respectivo valor de referência.
+
+O conjunto \(I_{sm}\) reúne os intervalos consecutivos cujas
+extremidades apresentam valores válidos simultaneamente nos
+campos Coarse, PINN e DNS. Considerando o espaçamento adimensional
+\(d_i=(y_{i+1}-y_i)/h\), aplica-se a regra do trapézio para
+calcular o erro quadrático médio de cada perfil. Em seguida,
+os erros são agregados por estação e componente de velocidade,
+conforme
+\begin{align}
+M_{sm}(\theta)&=
+ \frac{\sum_{i\in I_{sm}}d_i(e_{smi}^2+e_{sm,i+1}^2)/2}
+ {\sum_{i\in I_{sm}}d_i},\\
+E_{\rm DNS}(\theta)&=\sum_{m\in\{u,v\}}\frac{1}{|\mathcal S_m|}
+ \sum_{s\in\mathcal S_m}M_{sm}(\theta).
+\end{align}
+O conjunto \(\mathcal S_m\) compreende as estações de calibração
+com suporte válido para a componente \(m\).
+
+\subsection{Soma ponderada e convexidade}
+Cada erro é dividido pelo valor em Coarse,
+\(S_i=E_i(\mathbf 0)>0\), para obter \(\widehat E_i=E_i/S_i\).
+Os três pesos \(w_i\) representam prioridades fixadas em cada
+cenário da Tabela~\ref{tab:pesos}. O otimizador escolhe os cinco
+valores \(\theta_j\).
+\begin{equation}
+ F(\theta)=\sum_iw_i\widehat E_i(\theta),\qquad
+ w_i\ge0,\qquad \sum_iw_i=1.
+\end{equation}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Pesos aplicados aos três erros normalizados.}
+\label{tab:pesos}
+\begin{tabular}{lcccl}
+\toprule
+Cenário & Fine & Continuidade & DNS & Prioridade\\
+\midrule
+S1 & \(1/3\) & \(1/3\) & \(1/3\) & Erros com pesos iguais\\
+S2 & \(0\) & \(1/2\) & \(1/2\) & Continuidade e DNS\\
+S3 & \(0\) & \(1\) & \(0\) & Continuidade exclusivamente\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os campos e operadores fixos fazem cada resíduo depender de forma afim
+de \(\theta\). Assim, \(E_i=\|A_i\theta+r_i\|_2^2\), com os fatores de
+amostragem e quadratura incorporados a \(A_i\) e \(r_i\). A combinação
+não negativa produz uma quadrática com gradiente analítico,
+\begin{equation}
+ F(\theta)=\theta^\top Q\theta+b^\top\theta+1,\qquad
+ \nabla F(\theta)=2Q\theta+b,\qquad
+ Q=\sum_i(w_i/S_i)A_i^\top A_i\succeq0.
+\label{eq:quadratica}
+\end{equation}
+Como \(Q\) é simétrica, a Hessiana é \(\nabla^2F(\theta)=2Q\),
+constante para cada escolha de pesos. Aqui
+\(b=2\sum_i(w_i/S_i)A_i^\top r_i\). O termo constante vale um
+porque cada erro normalizado vale um em Coarse e os pesos somam um.
+A caixa é convexa e todo mínimo local é global \cite{boyd}.
+Em S1--S3, \(Q\) é semidefinida positiva e tem posto cinco.
+A função é estritamente convexa e possui um único minimizador na
+caixa. Com peso exclusivo em DNS, o posto é quatro e a
+convexidade não garante unicidade.
+
+\section{Métodos clássicos}\label{sec:metodos}
+Os seis métodos escalares minimizam \(F\) na caixa
+\(\mathcal B=[0,1]^5\). Denotam-se por \(\Pi_{\mathcal B}\) a projeção
+por truncamento coordenada a coordenada e por \(g=\nabla F\) o
+gradiente. O resíduo projetado
+\(r_{\mathcal B}(\theta)=\|\theta-\Pi_{\mathcal B}(\theta-g)\|_\infty\)
+mede a violação das condições de Karush--Kuhn--Tucker (KKT).
+
+\subsection{Powell}
+A adaptação do método de direções de Powell \cite{powell} parte
+da base canônica. Em cada direção \(d\), atualiza-se
+\(\theta^+=\theta+\alpha d\). Para cada \(d_j\ne 0\), definem-se
+\(a_j=-\theta_j/d_j\) e \(b_j=(1-\theta_j)/d_j\). A interseção
+dos intervalos fornece os passos viáveis
+\[
+[\alpha_-,\alpha_+]=
+\left[\max_{j:d_j\ne0}\min(a_j,b_j),\;
+      \min_{j:d_j\ne0}\max(a_j,b_j)\right].
+\]
+Uma direção nula admite o passo zero. Testam-se os extremos não
+nulos e, quando a largura excede \(10^{-8}\), aplica-se a seção
+áurea a \(\phi(\alpha)=F(\theta+\alpha d)\). Para os pontos internos
+\(y<z\), descarta-se o trecho à esquerda de \(y\) se
+\(\phi(y)\ge\phi(z)\), ou à direita de \(z\) nos demais casos. A
+nova comparação reutiliza um valor. Avalia-se também o ponto médio
+do intervalo final e mantém-se o melhor valor entre os testados
+e o ponto de partida da busca.
+
+Um ciclo varre as cinco direções. Se o deslocamento da varredura
+tem norma de pelo menos \(10^{-8}\), descarta-se a primeira direção,
+deslocam-se as demais e acrescenta-se o deslocamento normalizado,
+ao longo do qual se faz uma busca extra. Quando a base proposta
+perde posto, a busca extra ainda usa o deslocamento, e o ciclo
+seguinte começa com a base canônica. A parada por deslocamento
+pequeno é confirmada com a base canônica.
+
+\subsection{BFGS restrito}
+O método de Broyden--Fletcher--Goldfarb--Shanno (BFGS)
+\cite{nocedal} aproxima a inversa da Hessiana por \(H_k\). Ficam
+ativas as coordenadas no limite inferior com \(g_j\ge0\) ou no
+superior com \(g_j\le0\). Com \(L\) livre e \(A\) ativo, toma-se
+\(d_L=-(H_k)_{LL}g_L\) e \(d_A=0\), anulando-se componentes que
+saem da caixa em uma fronteira. Quando \(L\) muda, reinicia-se
+\(H_k=I\). Se \(g^\top d\ge0\) ou o passo máximo viável é menor
+que \(10^{-12}\), usa-se \(d=\Pi_{\mathcal B}(\theta-g)-\theta\)
+e reinicia-se \(H_k\).
+
+A busca começa com \(\alpha=\min(1,\alpha_+)\) e reduz o passo
+pela metade até satisfazer
+\(F(\theta+\alpha d)\le F(\theta)+10^{-4}\alpha g^\top d\).
+Cada passo aceito produz \(\theta_{k+1}=\theta_k+\alpha d\),
+com truncamento final para garantir viabilidade. Com
+\(s=\theta_{k+1}-\theta_k\) e \(y=g_{k+1}-g_k\) no espaço
+completo, a atualização implementada é algebricamente equivalente a
+\[
+H_{k+1}=(I-\rho s y^\top)H_k(I-\rho y s^\top)+\rho ss^\top,
+\qquad \rho=(y^\top s)^{-1}.
+\]
+Ela exige \(y^\top s>10^{-12}\|s\|_2\|y\|_2\) e
+\(y^\top H_k y>0\). Se alguma condição falha, usa-se \(H_{k+1}=I\).
+A parada por otimalidade ocorre quando \(r_{\mathcal B}\le10^{-8}\).
+
+\subsection{Newton com conjunto ativo}
+Em Newton \cite[seção~16.5]{nocedal}, \(A\) começa com as
+coordenadas na fronteira e \(L\) contém as restantes. A Hessiana
+constante da Equação~\eqref{eq:quadratica} fornece
+\[
+(2Q)_{LL}d_L=-g_L,\qquad d_A=0,\qquad
+\theta_{k+1}=\theta_k+\alpha d.
+\]
+O método toma \(\alpha=\min(1,\alpha_+)\) e ativa as coordenadas
+que alcançam a primeira fronteira. Se a direção tem norma infinita
+de até \(10^{-12}\) e o resíduo projetado ainda excede \(10^{-8}\),
+libera-se a coordenada ativa de maior violação dos sinais KKT
+(\(g_j<0\) no limite inferior ou \(g_j>0\) no superior).
+Uma iteração é um ciclo do conjunto ativo, incluindo liberações
+ou bloqueios sem deslocamento. Só há nova avaliação de \(F\) e
+gradiente quando o ponto se desloca. A Tabela~\ref{tab:parada}
+distingue os critérios de parada.
+
+\section{Heurísticas e meta-heurísticas}\label{sec:heuristicas}
+O algoritmo genético real (AG) inspira-se na seleção evolutiva
+\cite{holland}. Emprega torneio binário, cruzamento aritmético e
+mutação gaussiana por coordenada. A elite ocupa uma posição da
+nova população com seu valor já calculado.
+
+O recozimento simulado (SA, \emph{Simulated Annealing}) imita
+o resfriamento gradual de materiais \cite{kirkpatrick}. A
+perturbação diminui com a temperatura e movimentos de custo
+\(\Delta F\ge0\) são aceitos com probabilidade
+\(\exp(-\Delta F/T)\).
+
+A colônia de vagalumes (FA, \emph{Firefly Algorithm}) representa
+a atração luminosa por movimentos em direção a candidatos de menor
+custo \cite{yang}. A atratividade decai com o quadrado da distância
+e a amplitude da perturbação decai a cada geração completa.
+
+No problema vetorial, o NSGA-II \cite{deb} combina seleção
+evolutiva, ordenação por não dominância e distância de aglomeração
+para favorecer a diversidade. O arquivo dos pontos avaliados
+é atualizado para análise e a seleção opera sobre a população
+e seus descendentes. A Tabela~\ref{tab:heur-params} apresenta as
+configurações principais e o Apêndice~\ref{ap:pseudocodigos}
+descreve os laços.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Parâmetros principais das meta-heurísticas.}
+\label{tab:heur-params}
+\begin{tabular}{@{}lp{.81\linewidth}@{}}
+\toprule Método & Valores usados \\
+\midrule
+AG & População 30, torneio de 2, cruzamento por par com \(P_c=0{,}8\),
+mutação por coordenada com \(P_m=0{,}2\) e \(\sigma=0{,}1\), elite de 1. \\
+SA & \(T_0=0{,}1\), \(T_{\min}=10^{-6}\), resfriamento \(\alpha=0{,}995\)
+e amplitude inicial \(0{,}1\). \\
+FA & População 20, amplitude inicial \(\alpha=0{,}1\), atratividade
+\(\beta_0=1\), absorção \(\gamma=1\) e decaimento \(0{,}97\). \\
+NSGA-II & População 100, 199 gerações após inicialização, torneio de 2,
+cruzamento binário simulado por par com probabilidade \(0{,}9\) (ativação por coordenada com probabilidade \(0{,}5\)) e
+índice \(\eta_c=20\), mutação polinomial por coordenada com
+probabilidade \(0{,}2\) e índice \(\eta_m=20\). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Implementação computacional e protocolo}\label{sec:protocolo}
+
+\subsection{Ambiente e organização dos códigos}
+Os registros do EXP-03 histórico e da rodada pareada Newton--BFGS
+identificam o mesmo modelo de processador (AMD Ryzen 5 5500),
+Linux \texttt{7.0.0-44-generic} de 64 bits e Python 3.10.20.
+Em ambos, o OpenBLAS usou uma thread. Na rodada pareada, os limites
+para OpenMP e Intel Math Kernel Library (MKL) também foram fixados
+em uma thread. O EXP-04 registra o mesmo modelo de processador,
+sistema e versão do Python, com os três limites de threads da
+rodada pareada. A capacidade de memória de acesso aleatório (RAM)
+das máquinas ficou sem registro nos metadados.
+
+As implementações dos métodos estão em \path{src/classical_methods}
+e \path{src/heuristic_methods}. Os módulos em
+\path{src/pinn_optimization} preparam os dados, montam a quadrática,
+certificam a referência e instrumentam as execuções. No EXP-03 e
+no EXP-04, as buscas unidimensionais, a seleção evolutiva e a
+ordenação por dominância são implementadas nos módulos do projeto.
+NumPy 2.2.6 fornece operações matriciais, fatorações e solução de
+sistemas. SciPy 1.15.3 fornece triangulação e interpolação dos
+campos. O notebook exploratório do EXP-02 usou mínimos quadrados
+restritos da SciPy. Para produzir os resultados deste artigo,
+os EXP-03 e EXP-04 remontaram os resíduos a partir dos campos
+exportados e recalcularam os mínimos com os métodos locais.
+
+\subsection{Redução e referência independente}
+A fatoração QR de \([A_i\;r_i]/\sqrt{S_i}=\mathcal Q_i\mathcal R_i\)
+preserva a norma do resíduo aplicado a
+\((\theta^\top,1)^\top\), pois \(\mathcal Q_i\) tem colunas
+ortonormais. Assim, cada avaliação usa o fator triangular
+\(\mathcal R_i\). Os valores reduzidos foram conferidos nos
+campos originais.
+
+A referência escalar \(F_{\rm ref}\) foi certificada por enumeração
+dos \(3^5=243\) estados das coordenadas (livre, fixada em zero ou em
+um). Fixados os limites em \(A\), resolve-se
+\((2Q)_{LL}\theta_L=-b_L-(2Q)_{LA}\theta_A\). Quando o sistema é
+singular, testa-se uma solução de mínimos quadrados e prossegue-se
+a enumeração. Verificam-se consistência, viabilidade e sinais KKT
+com tolerância \(10^{-9}\) para certificar a referência. Na família
+uniforme, a substituição \(\theta=\lambda\mathbf 1\) produz uma
+quadrática univariada. O mínimo foi obtido comparando os extremos
+e o ponto estacionário quando viável.
+
+\subsection{Limites, contadores e validação}
+\begin{table}[!htbp]
+\centering\small
+\caption{Critérios internos e limites das execuções principais.
+O orçamento conta avaliações escalares no EXP-03 e vetoriais no
+NSGA-II, incluindo a inicialização em ambos.}
+\label{tab:parada}
+\begin{tabular}{@{}lrrp{.52\linewidth}@{}}
+\toprule
+Método & Limite & Orçamento & Parada interna além dos limites \\
+\midrule
+Powell & 500 & 5.000 & Deslocamento menor que \(10^{-8}\) na base
+canônica. Por busca, largura de até \(10^{-8}\) ou 160 estados do intervalo. \\
+BFGS & 500 & 5.000 & \(r_{\mathcal B}\le10^{-8}\) ou falha de Armijo
+após 54 tentativas. \\
+Newton & 500 & 5.000 & \(r_{\mathcal B}\le10^{-8}\), repetição de face
+sem deslocamento, estagnação, passo inviável ou falha no sistema.
+Tolerância de passo \(10^{-12}\). \\
+AG & 5.000 & 5.000 & Apenas os limites. \\
+SA & 5.000 & 5.000 & \(T\le10^{-6}\) antes da próxima proposta. \\
+FA & 5.000 & 5.000 & Apenas os limites. \\
+NSGA-II & 199 & 20.000 & Apenas os limites. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O EXP-03 reuniu seis métodos, três cenários e 30 execuções por
+combinação, totalizando 540 execuções principais, das quais 90
+foram realizadas com Newton. Os 45 pilotos históricos, os três
+pilotos de Newton, as 90 medições adicionais de BFGS e as rodadas
+de sensibilidade e do EXP-04 ficaram fora dessa contagem. Cada execução
+teve orçamento de 5.000 chamadas de \(F\), incluindo a inicialização
+e a busca, com chamadas de gradiente contadas separadamente.
+Powell, BFGS, Newton e SA compartilharam os mesmos vetores iniciais, com
+cinco componentes uniformes em \([0,1)\) e geradores independentes
+com sementes 0--29. AG e FA geraram populações uniformes na caixa
+com as mesmas sementes, de 30 e 20 indivíduos, respectivamente.
+O valor certificado \(F_{\rm ref}\) entrou apenas na análise
+posterior. O alvo retrospectivo, aplicado apenas a avaliações viáveis, foi \(F-F_{\rm ref}\le10^{-6}\). O custo até
+o alvo é a avaliação em que a condição foi atingida pela primeira
+vez. A mediana correspondente usa somente os sucessos. O custo
+total inclui todas as avaliações até a parada. A rotina de comparação devolve
+o melhor ponto viável avaliado em cada execução, inclusive quando
+o orçamento se esgota durante um ciclo. No SA, esse ponto pode
+diferir do estado corrente. O cronômetro cobre o ajuste reduzido
+e sua instrumentação. Treinamento da PINN, simulação CFD, preparação
+dos dados e validação física são etapas separadas. Os tempos de
+Newton e BFGS foram medidos no mesmo ambiente, com ordem alternada
+por semente. A Hessiana de Newton foi montada e verificada uma vez
+por cenário, fora do cronômetro de cada execução. Cada sistema
+reduzido foi contado separadamente das avaliações e dos gradientes.
+
+Para o número de Reynolds baseado na altura do degrau
+\(Re_h=5100\), a calibração DNS usou \(x/h=-3,6,15\).
+As estações \(x/h=4,10,19\) foram reservadas. Para o resultado
+escalar, selecionou-se o representante espacial de menor \(F\),
+com desempate por método e semente, antes de consultar as estações
+reservadas. No EXP-04, a escolha dos representantes também usou
+somente os objetivos de calibração. O MSE DNS reservado é a média
+dos MSE vetoriais nas três estações do mesmo escoamento, com a
+mesma quadratura da calibração.
+
+\section{Resultados e discussão}\label{sec:resultados}
+
+\subsection{Efeito físico da correção espacial}
+A correção espacial melhorou o compromisso segundo as prioridades de
+S2. Em relação à correção uniforme otimizada para o mesmo cenário,
+reduziu \(F\) em 2,84\%, o erro de continuidade em 2,78\% e o MSE nos
+perfis DNS reservados em 4,45\% (Tabela~\ref{tab:fisica}). O erro Fine
+aumentou de 0,013036 para 0,021966 na escala Coarse. Como Fine tem
+peso zero em S2, a redução de \(F\) reflete apenas a continuidade e
+a concordância com a DNS de calibração.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Objetivo ponderado, erros de calibração normalizados pela
+malha Coarse e MSE vetorial DNS reservado. O valor da última coluna
+corresponde ao MSE das velocidades adimensionais multiplicado por
+\(10^4\).}
+\label{tab:fisica}
+\begin{tabular}{llrrrrr}
+\toprule
+Caso & Campo & \(F\) & \(\widehat E_{\rm Fine}\) &
+\(\widehat E_{\rm cont}\) & \(\widehat E_{\rm DNS}\) & MSE DNS teste\\
+\midrule
+\input{tabelas/validacao_disciplina}
+\end{tabular}
+\end{table}
+
+Em S2, o MSE reservado foi \(4{,}629\times10^{-4}\) com a correção
+uniforme, \(4{,}423\times10^{-4}\) com o representante espacial do EXP-03 (BFGS, semente 7) e \(4{,}407\times10^{-4}\) com a PINN integral. A PINN integral
+teve o menor erro reservado dessas três alternativas. A inclusão de
+Newton na seleção preservou os representantes dos três cenários.
+Em S2, o candidato da grade de 231 pesos do EXP-04 diferiu do
+representante original em menos de \(10^{-9}\) nas intensidades e
+de \(10^{-13}\) em \(F\) e no MSE reservado. Em S1, a
+modulação espacial reduziu \(F\) em 2,15\% e o MSE reservado em 2,39\%
+frente à uniforme. Em S3, priorizar apenas a continuidade baixou o
+erro de divergência normalizado de 0,513274 (PINN integral) para
+0,467801 (espacial), enquanto o MSE reservado subiu de
+\(4{,}407\times10^{-4}\) para cerca de \(5{,}10\times10^{-4}\).
+
+A intensidade no degrau cai para 0,819 em S1 e 0,761 em S2, voltando
+a valores próximos de um a jusante (Figura~\ref{fig:lambda}). O
+perfil explica onde se atenua a contribuição da PINN e ajuda a
+interpretar a proximidade do erro reservado ao da PINN integral.
+Na comparação dos três objetivos para 231 combinações de pesos,
+soluções espaciais dominaram 127 das 142 soluções uniformes
+distintas amostradas (89,44\%). Essa fração descreve a amostra da
+grade e depende dos três objetivos de calibração.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.86\linewidth]{figures/lambda_axial_disciplina.pdf}
+\caption{Intensidades ajustadas nos cinco nós axiais. As linhas
+tracejadas representam as correções uniformes otimizadas para os
+mesmos cenários. As curvas espaciais usam os mesmos representantes
+da Tabela~\ref{tab:fisica}.}
+\label{fig:lambda}
+\fontedafigura{Elaboração própria com base nos resultados do EXP-03 (2026).}
+\end{figure}
+
+\subsection{Custo para atingir o alvo escalar}
+Newton, BFGS, Powell e AG atingiram o alvo em 90 de 90
+execuções cada (Tabela~\ref{tab:desempenho}). Em S1, S2 e S3,
+Newton atingiu o alvo em medianas de 5, 4 e 2 avaliações de
+\(F\), frente a 18, 16,5 e 25 para BFGS. Os números medianos
+de sistemas lineares resolvidos por Newton foram 4, 3 e 1.
+O tempo total também foi menor para Newton na comparação pareada.
+Em S3, o minimizador irrestrito é interior. O passo completo de
+Newton chegou a ele nas 30 execuções, com duas avaliações de
+\(F\) ao contar a inicial. Em S1 e S2, os limites interromperam
+passos e mudaram o conjunto livre.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Desempenho escalar em 30 execuções por método e cenário.
+\(N_F\), \(N_g\) e \(N_s\) são medianas de avaliações de função,
+gradientes e sistemas de Newton resolvidos. \(N_F^*\) é a mediana
+de avaliações até o alvo entre os sucessos. Os tempos de Newton e
+BFGS são pareados. Os demais tempos são históricos. O travessão indica ausência de sucesso em \(N_F^*\) ou contador de sistemas inaplicável em \(N_s\).}
+\label{tab:desempenho}
+\begin{tabular}{llrrrrrr}
+\toprule
+Caso & Método & Sucesso (\%) & \(N_F\) & \(N_F^*\) & \(N_g\) & \(N_s\) & Tempo (ms)\\
+\midrule
+\input{tabelas/desempenho_disciplina}
+\end{tabular}
+\end{table}
+
+O número de condição de \(Q\), dado pela razão entre os autovalores
+extremos, foi 37,32, 39,55 e 265,52 em S1--S3. A Hessiana \(2Q\)
+tem a mesma condição. Em S3, de maior contraste entre curvaturas,
+BFGS também precisou de mais chamadas de \(F\) até o alvo.
+Como os pesos e a posição do ótimo variaram, esses cenários
+não isolam o efeito do condicionamento.
+
+Powell teve o menor custo mediano até o alvo entre os métodos sem
+derivadas. O AG consumiu todo o orçamento nas 90 execuções. O FA
+obteve 30, 24 e 5 sucessos em S1, S2 e S3. O SA atingiu a
+temperatura mínima sem sucesso. Para a configuração de resfriamento
+avaliada, as medianas de \(F-F_{\rm ref}\) foram 0,0678, 0,0604 e
+0,00499 em S1--S3.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Objetivo final e iterações nas execuções principais do EXP-03.
+O melhor \(F\) é o mínimo entre os valores devolvidos. A média e o
+desvio padrão amostral (DP, denominador \(n-1\)) incluem todas as
+execuções válidas, inclusive as que ficaram acima do alvo.}
+\label{tab:estatisticas}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Caso & Método & \(n\) & Melhor \(F\) & Média de \(F\) & DP & Iter. med.\\
+\midrule
+\input{tabelas/estatisticas_disciplina}
+\end{tabular}
+\end{table}
+
+As 540 execuções devolveram valores finitos. A
+Tabela~\ref{tab:estatisticas} conta ciclos completos de Powell,
+passos aceitos de BFGS, ciclos do conjunto ativo de Newton,
+gerações completas de AG e FA e propostas processadas por SA.
+Quando o orçamento interrompe um ciclo de Powell, AG ou FA,
+as avaliações já efetuadas entram no custo e podem melhorar a
+solução devolvida. O ciclo interrompido fica fora da contagem
+de iterações completas.
+
+\subsection{Análise de convergência e robustez}\label{sec:robustez}
+A Figura~\ref{fig:convergencia-s1} mostra os históricos dos seis
+métodos em S1. A iteração zero registra o ponto inicial em Powell,
+BFGS, Newton e SA ou o melhor entre os indivíduos da população
+inicial em AG e FA. Newton aproxima-se da referência em poucos
+ciclos, com dispersão inicial ligada aos diferentes passos limitados
+pela caixa. Powell e BFGS também chegam à precisão numérica.
+Uma varredura de Powell pode produzir uma queda rápida por iteração,
+com várias avaliações por busca unidimensional. A comparação de
+custo permanece em avaliações na Tabela~\ref{tab:desempenho}.
+AG e FA reduzem a diferença em mais gerações. O SA estabiliza
+acima do alvo à medida que o resfriamento reduz a perturbação,
+com maior dispersão final (Tabela~\ref{tab:estatisticas}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/convergencia_disciplina_S1.pdf}
+\caption{Convergência em S1 por iteração completa. Em cada método,
+a linha é a mediana do melhor \(F\) acumulado nas 30 sementes, e a
+faixa vai do primeiro ao terceiro quartil. À esquerda, a linha
+pontilhada indica \(F_{\rm ref}\). À direita, indica o alvo \(10^{-6}\)
+e o eixo vertical tem piso \(10^{-15}\). Entre ciclos registrados
+e após a parada, mantém-se o último valor apenas para visualização.
+O eixo horizontal é linear junto à origem e logarítmico acima
+de uma iteração.}
+\label{fig:convergencia-s1}
+\fontedafigura{Elaboração própria com base nos históricos do EXP-03 e da rodada de Newton (2026).}
+\end{figure}
+
+\paragraph{Variação do ponto inicial.}
+Com os 30 pontos pareados, os métodos clássicos atingiram o alvo
+nos três cenários. As diferenças absolutas finais em relação à
+referência ficaram próximas da precisão de máquina, mas o esforço
+variou (Tabela~\ref{tab:robustez}). Em S1, Powell exigiu de 272 a
+1.087 avaliações até o alvo e BFGS, de 9 a 31. Em S3, Newton usou
+duas avaliações em todos os pontos, enquanto Powell variou de
+582 a 2.595 e BFGS de 13 a 27. Três pontos diagnósticos em S1
+(\(\mathbf 0\), \(0{,}5 \cdot \mathbf{1}\) e \(\mathbf 1\)) também atingiram
+o alvo com Powell e BFGS. São seis execuções suplementares.
+
+\begin{table}[H]
+\centering\small
+\caption{Robustez dos métodos clássicos nos 30 pontos iniciais
+comuns. \(Q_1\) e \(Q_3\) são os quartis das avaliações de \(F\)
+até o primeiro alcance do alvo.}
+\label{tab:robustez}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Caso & Método & Máx.\ \(\lvert F_{\rm final}-F_{\rm ref}\rvert\)
+& \([Q_1;Q_3]\) & Mín.--máx.\\
+\midrule
+\input{tabelas/robustez_disciplina}
+\end{tabular}
+\end{table}
+
+\paragraph{Variação dos hiperparâmetros.}
+Em S1, comparou-se a configuração base da
+Tabela~\ref{tab:heur-params} com dois níveis alternativos para
+cada parâmetro, alterando-se um por vez (Tabela~\ref{tab:sens}).
+As sementes 0--9 foram comuns em cada método, com orçamento
+de 5.000 avaliações. Os resultados da base coincidem com essas
+sementes da rodada principal. No AG, população 15 ou mutação 0,1
+reduziram a diferença média ao ótimo em relação à base. No FA,
+a população 10 obteve a menor diferença média e a população 40
+reduziu a taxa de sucesso de 100\% para 70\%. No SA, reduzir
+\(T_0\) para 0,03 ou elevar \(\alpha\) para 0,999 reduziu a
+diferença média. O resfriamento mais lento levou a execução até
+o orçamento, enquanto as demais configurações do SA pararam pela
+temperatura mínima. Nenhuma das configurações do SA atingiu
+o alvo nas sementes avaliadas.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Sensibilidade em S1 a partir dos valores finais. O DP
+amostral de \(F-F_{\rm ref}\) coincide com o de \(F\) porque a
+referência é fixa. \(N_F\) indica avaliações de \(F\).}
+\label{tab:sens}
+\begin{tabular}{@{}llrrrrrl@{}}
+\toprule
+Método & Nível & \(n\) & Média de \(F-F_{\rm ref}\) & DP
+& Sucesso (\%) & \(N_F\) med. & Parada\\
+\midrule
+\input{tabelas/sensibilidade_disciplina}
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\subsection{Compromissos de Pareto no EXP-04}\label{sec:exp04}
+Na comparação conjunta dos três erros, uma solução domina outra quando iguala ou melhora os
+três erros e melhora estritamente ao menos um. A soma ponderada
+(WS, \emph{Weighted Sum}) usa grades de 231 pesos (WS-231) e
+5.151 pesos (WS-REF). A segunda fornece a referência numérica
+aproximada. Como os três objetivos e a região admissível são
+convexos, cada solução eficiente minimiza alguma soma ponderada
+com pesos não negativos de soma um. Uma grade finita pode deixar
+partes da fronteira sem representação.
+
+A soma ponderada resolvida por BFGS (WS-BFGS) usa inicialização fixa em
+\(\theta_j=0{,}5\), variando os pesos atribuídos aos três objetivos
+para explorar diferentes compromissos entre eles. O NSGA-II explora
+os três objetivos diretamente, em 30 execuções com população 100
+e sementes 0--29. Os dois métodos foram comparados em 20.000
+avaliações vetoriais por execução, incluindo a inicialização. A análise
+distinguiu as soluções retornadas
+(primeira frente da última população para o NSGA-II) do arquivo
+de todos os pontos não dominados avaliados. O arquivo do NSGA-II
+serviu apenas à análise. As grades certificadas têm custo próprio
+de resolução dos subproblemas. Para WS-BFGS, três repetições
+mediram o tempo da mesma execução determinística.
+
+A variante modificada da distância geracional invertida
+(IGD\texttt{+}, \emph{Inverted Generational Distance Plus}) mede
+a distância média dos pontos de referência ao
+conjunto nas direções em que as soluções pioram os objetivos.
+Menor valor indica maior proximidade. Os objetivos são
+reescalados pelo ideal e pelo nadir aproximados do WS-REF, e o
+indicador depende da distribuição dos pontos de referência.
+
+\begin{table}[H]
+\centering\small
+\caption{Distância à referência e tempo no EXP-04. A tabela apresenta as
+medianas das execuções do NSGA-II e das três medições de tempo do
+WS-BFGS. Os 500 pontos formam uma reamostragem do WS-REF.}
+\label{tab:exp04-qualidade}
+\begin{tabular}{lrrr}
+\toprule
+Conjunto & IGD\texttt{+} & IGD\texttt{+} (500) & Tempo (s)\\
+\midrule
+\input{tabelas/pareto_disciplina}
+\end{tabular}
+\end{table}
+
+Na referência densa, o arquivo WS-BFGS obteve
+\(5{,}37\times10^{-4}\), com 20.000 chamadas adicionais de
+gradiente. O arquivo NSGA-II obteve mediana de \(2{,}67\times10^{-3}\)
+e aproximou melhor a referência que a frente final. A grade
+WS-231 obteve distância competitiva em menor tempo. Na reamostragem
+com 500 pontos, o arquivo NSGA-II passou a ter menor IGD\texttt{+}
+que WS-231 (Tabela~\ref{tab:exp04-qualidade}). O resultado depende
+do conjunto usado para avaliar a aproximação.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/exp04_pareto.pdf}
+\caption{Projeções dos objetivos normalizados pela malha Coarse
+no EXP-04. A dominância é calculada nos três objetivos. Para o
+NSGA-II, mostra-se a primeira frente da última população da semente 0.}
+\label{fig:exp04-pareto}
+\fontedafigura{Elaboração própria com base nos resultados do EXP-04 (2026).}
+\end{figure}
+
+\section{Conclusões}\label{sec:conclusoes}
+No BFS estudado, variar a intensidade ao longo do domínio reduziu
+o objetivo ponderado e o erro DNS reservado frente à correção
+uniforme otimizada em S1 e S2. Em S2, a redução de 4,45\% no
+erro DNS reservado em relação à uniforme veio acompanhada de
+maior erro Fine. A PINN integral apresentou o menor MSE
+reservado nesse cenário. Em S3, privilegiar
+a continuidade produziu um campo com menor divergência que a
+PINN integral e maior discrepância nos perfis reservados.
+A utilidade da modulação espacial depende das prioridades.
+
+Para a quadrática convexa de cinco variáveis estudada, recomenda-se
+Newton com conjunto ativo quando a Hessiana exata estiver disponível.
+O método atingiu o alvo nas 90 execuções e apresentou menor tempo
+mediano que o BFGS na comparação pareada. Entre os métodos sem
+derivadas, Powell teve a menor mediana de avaliações até o alvo
+nos três cenários. Os tempos históricos incluem a instrumentação
+de suas respectivas rodadas. Comparações com esses tempos devem
+considerar as condições de medição de cada rodada.
+
+A soma ponderada produziu aproximações de Pareto competitivas.
+No NSGA-II, o arquivo observacional aproximou melhor a referência
+que a frente final, e a comparação com WS-231 variou com a
+distribuição dos pontos de referência. Os resultados cobrem um
+número de Reynolds, cinco nós fixos e perfis reservados do mesmo
+escoamento. Em trabalhos futuros, propõe-se estudar outros
+números de Reynolds, ampliar a parametrização espacial e
+investigar como a dimensão e o custo das derivadas afetam a
+escolha do método.
+
+\begingroup\small
+\begin{thebibliography}{99}
+
+\bibitem{borges} M. da S. Borges, J. dos R. V. de Moura Jr. e
+J. M. Vedovotto. Physics-Informed Correction of RANS-Based CFD Fields
+for Backward-Facing Step Flow: Accuracy, Continuity, and Current
+Limitations. Manuscrito de conferência, ETEME, 2026.
+\bibitem{wang} J.-X. Wang, J.-L. Wu e H. Xiao. Physics-informed
+machine learning approach for reconstructing Reynolds stress
+modeling discrepancies based on DNS data. \emph{Physical Review
+Fluids}, 2, 034603, 2017.
+\href{https://doi.org/10.1103/PhysRevFluids.2.034603}{DOI}.
+\bibitem{sun} L. Sun, H. Gao, S. Pan e J.-X. Wang. Surrogate
+modeling for fluid flows based on physics-constrained deep learning
+without simulation data. \emph{Computer Methods in Applied Mechanics
+and Engineering}, 361, 112732, 2020.
+\href{https://doi.org/10.1016/j.cma.2019.112732}{DOI}.
+\bibitem{marler} R. T. Marler e J. S. Arora. The weighted sum
+method for multi-objective optimization: new insights.
+\emph{Structural and Multidisciplinary Optimization}, 41, 853--862,
+2010. \href{https://doi.org/10.1007/s00158-009-0460-7}{DOI}.
+\bibitem{boyd} S. Boyd e L. Vandenberghe. \emph{Convex Optimization}.
+Cambridge University Press, 2004.
+\href{https://doi.org/10.1017/CBO9780511804441}{DOI}.
+
+\bibitem{le} H. Le, P. Moin e J. Kim. Direct numerical simulation of
+turbulent flow over a backward-facing step. \emph{Journal of Fluid
+Mechanics}, 330, 349--374, 1997.
+\href{https://doi.org/10.1017/S0022112096003941}{DOI}.
+\bibitem{raissi} M. Raissi, P. Perdikaris e G. E. Karniadakis.
+Physics-informed neural networks. \emph{Journal of Computational
+Physics}, 378, 686--707, 2019.
+\href{https://doi.org/10.1016/j.jcp.2018.10.045}{DOI}.
+\bibitem{powell} M. J. D. Powell. An efficient method for finding the
+minimum of a function of several variables without calculating
+derivatives. \emph{The Computer Journal}, 7(2), 155--162, 1964.
+\href{https://doi.org/10.1093/comjnl/7.2.155}{DOI}.
+\bibitem{nocedal} J. Nocedal e S. J. Wright. \emph{Numerical Optimization}.
+2ª ed., Springer, 2006. \href{https://doi.org/10.1007/978-0-387-40065-5}{DOI}.
+\bibitem{holland} J. H. Holland. \emph{Adaptation in Natural and
+Artificial Systems}. MIT Press, 1992.
+\href{https://mitpress.mit.edu/9780262082136/adaptation-in-natural-and-artificial-systems/}{Editora}.
+\bibitem{kirkpatrick} S. Kirkpatrick, C. D. Gelatt e M. P. Vecchi.
+Optimization by simulated annealing. \emph{Science}, 220(4598),
+671--680, 1983. \href{https://doi.org/10.1126/science.220.4598.671}{DOI}.
+\bibitem{yang} X.-S. Yang. Firefly algorithms for multimodal
+optimization. \emph{Stochastic Algorithms: Foundations and
+Applications}, 169--178, 2009.
+\href{https://doi.org/10.1007/978-3-642-04944-6_14}{DOI}.
+\bibitem{deb} K. Deb, A. Pratap, S. Agarwal e T. Meyarivan.
+A fast and elitist multiobjective genetic algorithm: NSGA-II.
+\emph{IEEE Transactions on Evolutionary Computation}, 6(2), 182--197, 2002.
+\href{https://doi.org/10.1109/4235.996017}{DOI}.
+\end{thebibliography}
+\endgroup
+
+\appendix
+\section{Códigos-fonte e reprodução}\label{ap:reproducao}
+O material de reprodução desta versão está organizado na cópia
+local do projeto. O \path{docs/Artigo_latex/README.md} identifica
+as dependências, os arquivos de entrada e os comandos para repetir
+os experimentos e compilar o artigo. As configurações usadas são
+\path{configs/exp03.json}, \path{configs/exp03_newton.json} e
+\path{configs/exp04.json}. Os metadados e resultados ficam em
+\path{results/exp03}, \path{results/exp03_newton} e
+\path{results/exp04}. A disponibilidade pública da versão
+correspondente dos códigos deve ser confirmada para a entrega.
+
+Na raiz do projeto, regeneram-se os elementos do artigo a partir
+dos resultados arquivados e compila-se o documento com os comandos
+abaixo.
+\begin{verbatim}
+MPLBACKEND=Agg OPENBLAS_NUM_THREADS=1 .venv/bin/python \
+    -m docs.Artigo_latex.gerar_elementos_disciplina
+cd docs/Artigo_latex
+latexmk -pdf -interaction=nonstopmode -halt-on-error \
+    artigo_otimizacao_disciplina.tex
+\end{verbatim}
+
+\section{Pseudocódigos das meta-heurísticas}\label{ap:pseudocodigos}
+Nos métodos escalares, o monitor conta cada chamada de \(F\),
+armazena o melhor ponto avaliado e interrompe a próxima avaliação
+se o orçamento estiver esgotado.
+
+\subsection*{Algoritmo genético real}
+\begin{enumerate}[nosep,leftmargin=*]
+\item Receber \(F\), população \(N\), \(P_c\), \(P_m\), \(\sigma\),
+semente, limite de gerações e orçamento. Gerar \(N\) pontos
+uniformes na caixa, avaliá-los e registrar a elite.
+\item Para cada geração, selecionar \(N\) pais por torneios binários
+com reposição. Para cada par, com probabilidade \(P_c\), formar
+dois filhos por combinações convexas complementares com um
+coeficiente uniforme em \([0,1]\).
+\item Com probabilidade \(P_m\) por coordenada, somar ruído
+gaussiano de desvio \(\sigma\). Projetar os filhos na caixa,
+copiar a elite para a primeira posição e avaliar só os demais.
+Atualizar a elite e registrar a geração.
+\item Ao atingir o limite de gerações ou avaliações, retornar o
+melhor ponto avaliado, incluindo avaliações de uma geração parcial.
+\end{enumerate}
+
+\subsection*{Recozimento simulado}
+\begin{enumerate}[nosep,leftmargin=*]
+\item Receber \(F\), ponto inicial, \(T_0\), \(T_{\min}\),
+\(\alpha\), amplitude inicial \(a_0\), semente, limite de
+propostas e orçamento. Avaliar o ponto inicial, guardá-lo como
+estado corrente e melhor ponto, e iniciar \(T=T_0\).
+\item Enquanto \(T>T_{\min}\) e houver propostas e avaliações
+disponíveis, gerar um vizinho por
+\(\theta'=\Pi_{\mathcal B}(\theta+a_0(T/T_0)(u_1+u_2-u_3-u_4))\),
+com quatro vetores uniformes independentes na caixa.
+\item Avaliar \(\Delta F=F(\theta')-F(\theta)\).
+Aceitar o vizinho se \(\Delta F<0\) ou se uma uniforme em
+\([0,1)\) for menor que \(\exp(-\Delta F/T)\). Atualizar o melhor
+ponto, fazer \(T\gets\alpha T\) e registrar o estado corrente.
+\item Retornar o melhor ponto acumulado ao parar.
+\end{enumerate}
+
+\subsection*{Colônia de vagalumes}
+\begin{enumerate}[nosep,leftmargin=*]
+\item Receber \(F\), população \(N\), \(\alpha\), \(\beta_0\),
+\(\gamma\), decaimento, semente, limite de gerações e orçamento.
+Gerar e avaliar \(N\) pontos uniformes na caixa.
+\item Para cada geração e para cada \(i\), listar os índices \(j\)
+com \(F_j<F_i\). Antes de cada movimento, verificar de novo
+\(F_j<F_i\) usando os valores atualizados. Se a condição vale,
+calcular \(d=\theta_j-\theta_i\) e substituir \(\theta_i\) por
+\(\Pi_{\mathcal B}(\theta_i+\beta_0 e^{-\gamma\|d\|_2^2}d+
+\alpha(u-\tfrac12\mathbf 1))\), com \(u\) uniforme na caixa.
+\item Reavaliar \(i\) após cada movimento e atualizar o melhor
+ponto. Ao fim da varredura, registrar a geração e reduzir
+\(\alpha\) pelo fator de decaimento.
+\item Ao atingir o limite de gerações ou avaliações, retornar o
+melhor ponto avaliado, incluindo movimentos de uma geração parcial.
+\end{enumerate}
+
+\subsection*{NSGA-II}
+\begin{enumerate}[nosep,leftmargin=*]
+\item Receber objetivo vetorial, população, parâmetros de cruzamento
+e mutação, semente e marcos de avaliação. Sortear e avaliar a
+população na caixa. Calcular frentes e distâncias de aglomeração.
+Inicializar o arquivo com os pontos não dominados avaliados.
+\item Em cada geração, selecionar pais por torneio binário,
+priorizando melhor frente e maior distância, com desempate
+aleatório. Aplicar cruzamento binário simulado e mutação
+polinomial com limites e avaliar os descendentes até o próximo
+marco.
+\item Unir pais e descendentes. Preencher a população da próxima
+geração por frentes sucessivas e, se uma frente exceder o número
+de vagas, escolher os indivíduos mais distantes dentro dela.
+Recalcular as frentes e as distâncias na população selecionada.
+\item Unir os descendentes ao arquivo observacional e manter a primeira
+frente do conjunto unido, com um representante por vetor objetivo. Em cada marco,
+registrar a primeira frente da população e o arquivo. Encerrar
+no último marco de 20.000 avaliações vetoriais.
+\end{enumerate}
+
+
+\end{document}

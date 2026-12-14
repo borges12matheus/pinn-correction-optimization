@@ -1,0 +1,73 @@
+{
+  "config": {
+    "scenarios": {
+      "S1": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "S2": [
+        0,
+        0.5,
+        0.5
+      ],
+      "S3": [
+        0,
+        1,
+        0
+      ]
+    },
+    "ws_steps": {
+      "historical": 20,
+      "reference": 100,
+      "refinement": 200,
+      "bfgs": 100
+    },
+    "kkt_tol": 1e-09,
+    "equivalence": {
+      "rtol": 1e-09,
+      "atol": 1e-11
+    },
+    "checkpoints": [
+      1000,
+      2500,
+      5000,
+      10000,
+      20000
+    ],
+    "runs": 30,
+    "pilot_seeds": [
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "pilot_budget": 5000,
+    "nsga2": {
+      "population": 100,
+      "crossover": 0.9,
+      "eta_c": 20,
+      "mutation": 0.2,
+      "eta_m": 20
+    },
+    "bfgs": {
+      "epsilon": 1e-08,
+      "iter_max": 500,
+      "armijo": 0.0001
+    },
+    "bfgs_initial_theta": 0.5,
+    "bfgs_timing_repetitions": 3,
+    "dedup_tol": 1e-10,
+    "dedup_sensitivity": [
+      0,
+      1e-11,
+      1e-09
+    ],
+    "reference_sample_size": 500,
+    "hv_margin": 0.1,
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 2026
+  },
+  "baseline": "f6f25f842d37e4ed1856259f69501e000d16a25679bc82cc84857e34106d1c16"
+}

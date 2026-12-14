@@ -1,0 +1,22 @@
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Qualidade e tempo dos conjuntos completos no EXP-04. Para o
+NSGA-II, são apresentadas medianas de 30 sementes. As soluções WS-BFGS
+correspondem aos pesos concluídos, com tempo mediano de três repetições.
+O WS-REF serve de referência para os indicadores de distância. Os
+tempos excluem a preparação comum e o cálculo de indicadores.}
+\label{tab:exp04-qualidade}
+\begin{tabular}{lrrrrr}
+\toprule
+Conjunto & Pontos & HV & IGD\texttt{+} & IGD\texttt{+} (500) & Tempo (s) \\
+\midrule
+WS-231                   &   231 & 1389,373 & 0,002539 & 0,003418 & 0,086 \\
+WS-REF                   & 5.149 & 1389,508 & 0        & 0        & 1,36 \\
+WS-BFGS (soluções)       &   972 & 1389,464 & 0,001050 & 0,001457 & 2,73 \\
+WS-BFGS (arquivo)        & 7.312 & 1389,488 & 0,000537 & 0,000779 & 2,73 \\
+NSGA-II (frente final)   &   100 & 1389,238 & 0,018380 & 0,016085 & 1,04 \\
+NSGA-II (arquivo)        & 2.826,5 & 1389,486 & 0,002667 & 0,002429 & 1,04 \\
+\bottomrule
+\end{tabular}
+\end{table}

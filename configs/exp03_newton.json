@@ -1,0 +1,7 @@
+{
+  "original_config": "configs/exp03.json",
+  "original_results": "results/exp03",
+  "pilot_seed": 0,
+  "newton": {"epsilon": 1e-8, "iter_max": 500, "step_tol": 1e-12},
+  "audit": {"box_tol": 1e-12, "reference_gap_tol": 1e-8, "negative_gap_tol": 1e-10}
+}

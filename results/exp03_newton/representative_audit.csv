@@ -1,0 +1,4 @@
+scenario,original_run,selected_run,ws_weight,ws_fine,ws_cont,ws_dns,theta_delta_ws,gap_F_ws,gap_test_ws,theta_delta_new,gap_F_new,gap_test_new
+S1,main-S1-BFGS-base-10,main-S1-BFGS-base-10,117,0.3,0.3,0.4,0.015995473202180643,1.9473161763650104e-06,-5.829476062025468e-12,1.1102230246251565e-16,0.0,0.0
+S2,main-S2-BFGS-base-07,main-S2-BFGS-base-07,10,0.0,0.5,0.5,8.52490411595852e-10,-1.9984014443252818e-15,-2.7106030094092848e-14,0.0,0.0,-2.710505431213761e-19
+S3,main-S3-Powell-base-04,main-S3-Powell-base-04,20,0.0,1.0,0.0,1.0336791167464554e-07,7.438494264988549e-15,6.797041553728567e-12,0.0,0.0,1.0842021724855044e-19

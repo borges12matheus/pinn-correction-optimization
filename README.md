@@ -1,54 +1,73 @@
-# Otimização da correção espacial de campos CFD por PINNs
+# Otimização multiobjetivo da correção espacial de campos de velocidade por PINNs
 
-Trabalho de Otimização Clássica do PPGMO/UFCAT. O projeto ajusta a intensidade de uma correção de velocidade prevista por uma PINN previamente treinada para o escoamento sobre um degrau (*backward-facing step*, BFS) a $Re_h=5100$. O ajuste combina três objetivos normalizados pelo erro da malha grossa (*Coarse*).
+Trabalho de Otimização Clássica do Programa de Pós-Graduação em Modelagem e Otimização da Universidade Federal de Catalão (PPGMO/UFCAT). A investigação parte de duas perguntas. Em quais condições variar a intensidade da correção ao longo do escoamento melhora o compromisso entre fidelidade numérica e consistência física? Quanto esforço os diferentes métodos de otimização exigem para encontrar boas soluções?
 
-- Erro quadrático da velocidade frente à simulação RANS em malha fina (*Fine*).
-- Erro quadrático do resíduo de continuidade.
+**Artigo da disciplina** · [PDF](docs/Artigo_latex/artigo_otimizacao_disciplina.pdf) · [Fonte LaTeX](docs/Artigo_latex/artigo_otimizacao_disciplina.tex) · [Organização e compilação](docs/Artigo_latex/README.md)
+
+**Repositório principal da pesquisa** · [bfs-physics-informed-learning](https://github.com/borges12matheus/bfs-physics-informed-learning)
+
+## Problema
+
+O caso estudado é um escoamento bidimensional sobre um degrau descendente (*backward-facing step*, BFS) a $Re_h=5100$. A rede neural informada pela física (PINN) já foi treinada. A otimização escolhe quanto de sua correção de velocidade aplicar em cinco nós axiais, com interpolação linear entre eles. Cinco intensidades iguais recuperam a correção uniforme.
+
+O ajuste usa três erros, cada um normalizado pelo valor na malha grossa (*Coarse*).
+
+- Erro quadrático vetorial frente à solução em malha refinada (*Fine*).
+- Média do quadrado da divergência discreta, usada como resíduo de continuidade.
 - Erro quadrático frente aos perfis de simulação numérica direta (DNS).
 
-A calibração DNS usa $x/h=-3,6,15$. As estações $x/h=4,10,19$ ficam reservadas para avaliar a correção no mesmo escoamento.
-
-**Artigo** · [PDF revisado](docs/Artigo_latex/main.pdf) · [Fonte LaTeX](docs/Artigo_latex/main.tex) · [Instruções de compilação](docs/Artigo_latex/README.md)
+A calibração DNS usa as estações $x/h=-3,6,15$. As estações $x/h=4,10,19$ ficam reservadas para avaliar a correção no mesmo escoamento.
 
 ## Experimentos
 
-| Etapa | O que faz |
-|---|---|
-| [EXP-00 · Preparação dos dados](notebooks/exp00_discovery.ipynb) | Alinha os campos CFD e as previsões neurais e prepara os perfis DNS. |
-| [EXP-01 · Correção uniforme](notebooks/exp01_global_uniform.ipynb) | Ajusta uma intensidade única para o domínio e avalia 231 combinações de pesos. |
-| [EXP-02 · Correção espacial](notebooks/exp02_spatial_correction.ipynb) | Ajusta cinco intensidades em $x/h=-3,0,4,10,19$, com interpolação linear entre os nós. |
-| [EXP-03 · Benchmark de otimização](notebooks/exp03_optimizer_benchmark.ipynb) | Compara Powell, BFGS, algoritmo genético real, recozimento simulado e vagalumes com uma referência quadrática certificada por conjuntos ativos. |
+| Etapa | Papel na investigação | Material |
+| --- | --- | --- |
+| EXP-00 · Preparação dos dados | Alinha os campos de velocidade e prepara os perfis DNS. | [Notebook](notebooks/exp00_discovery.ipynb) |
+| EXP-01 · Correção uniforme | Ajusta uma intensidade para todo o domínio e estabelece a referência uniforme. | [Notebook](notebooks/exp01_global_uniform.ipynb) |
+| EXP-02 · Correção espacial | Ajusta intensidades nos nós $x/h=-3,0,4,10,19$ para avaliar o efeito da modulação axial. | [Notebook](notebooks/exp02_spatial_correction.ipynb) |
+| EXP-03 · Comparação escalar | Compara Powell, BFGS, Newton com conjunto ativo, algoritmo genético real, recozimento simulado e vagalumes em três cenários com pesos fixos e ótimo certificado. | [Notebook da rodada original](notebooks/exp03_optimizer_benchmark.ipynb) · [Rodada de Newton](results/exp03_newton/README.md) |
+| EXP-04 · Comparação multiobjetivo | Compara aproximações da fronteira de Pareto obtidas por soma ponderada e por otimização vetorial direta com NSGA-II. | [Notebook](notebooks/exp04_multiobjective_comparison.ipynb) · [Resultados](results/exp04/) |
 
-Os EXP-01 a EXP-03 partem dos [campos exportados](data/exp00/bfs_fields.parquet) e dos [perfis DNS alinhados](data/dns/profiles_comparative.csv). Para regenerar essas entradas no EXP-00, é preciso ter as previsões originais de PINN e MLP e apontar o notebook para os arquivos locais.
+## Resultados
+
+- **Correção espacial.** Ao priorizar continuidade e DNS em S2, a correção espacial reduziu o objetivo ponderado em **2,84%** e o erro quadrático médio DNS reservado em **4,45%** frente à correção uniforme otimizada. O erro frente à malha Fine aumentou, e a PINN integral manteve um erro DNS reservado ligeiramente menor. [Validação física](results/exp03_newton/physical_validation.csv)
+- **EXP-03.** As **540 execuções principais** incluem as 450 originais e 90 de Newton. Newton atingiu o alvo nas 90 execuções, com medianas de **5, 4 e 2** avaliações do objetivo em S1, S2 e S3. BFGS atingiu o mesmo alvo com medianas de **18, 16,5 e 25**. Os tempos da comparação pareada medem somente o ajuste quadrático reduzido. [Resumo por cenário e método](results/exp03_newton/summary.csv) · [Execuções principais](results/exp03_newton/runs_combined.csv)
+- **EXP-04.** Sob 20.000 avaliações vetoriais, o arquivo de pontos não dominados da soma ponderada com BFGS obteve IGD+ de **0,000537** contra a referência densa. Para o NSGA-II, as medianas em 30 sementes foram **0,002667** no arquivo e **0,018380** na frente da população final. A ordem entre a grade certificada de 231 pesos e o arquivo do NSGA-II variou com a reamostragem da referência. [Métricas resumidas](results/exp04/metrics_summary.csv) · [Figuras](results/exp04/figures/)
 
 ## Reprodução
 
-Execute os comandos na raiz do projeto com Python 3.10 e o gerenciador [uv](https://docs.astral.sh/uv/).
+Na raiz do repositório, prepare o ambiente com Python 3.10 e [uv](https://docs.astral.sh/uv/).
 
 ~~~bash
 uv sync --locked --inexact
 .venv/bin/python -m unittest discover -s tests -v
-MPLBACKEND=Agg OPENBLAS_NUM_THREADS=1 .venv/bin/python \
-  -m pinn_optimization.benchmark --stage all --out results/exp03_repro
 ~~~
 
-O comando grava a reprodução em um diretório separado. As etapas também podem ser chamadas individualmente, na ordem `baseline`, `pilot`, `main`, `sensitivity` e `report`, com o mesmo `--out`. A [configuração](configs/exp03.json) define pesos, sementes, orçamento e parâmetros dos métodos. O [roteiro do EXP-03](docs/EXP-03_Benchmark_Metodos_Otimizacao.md) detalha o protocolo.
+Para repetir as rodadas escalares e multiobjetivo, execute os comandos abaixo. Eles gravam as novas saídas em diretórios separados. A rodada de Newton e o EXP-04 partem da base congelada em `results/exp03`.
 
-Para abrir os notebooks com JupyterLab, execute `uv run --locked --with jupyterlab jupyter lab` na raiz. O notebook do EXP-03 lê os resultados de `results/exp03` por padrão.
+~~~bash
+export MPLBACKEND=Agg OPENBLAS_NUM_THREADS=1
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+.venv/bin/python -m pinn_optimization.benchmark \
+  --stage all --config configs/exp03.json --out results/exp03_repro
+.venv/bin/python -m pinn_optimization.exp03_newton \
+  --config configs/exp03_newton.json --out results/exp03_newton_repro
+.venv/bin/python -m pinn_optimization.exp04_benchmark \
+  --stage all --config configs/exp04.json --out results/exp04_repro
+~~~
 
-## Resultados do EXP-03
+As rodadas usam os [campos exportados](data/exp00/bfs_fields.parquet) e os [perfis DNS alinhados](data/dns/profiles_comparative.csv). Para regenerar essas entradas no EXP-00, aponte o notebook de preparação para os dados e as previsões neurais originais. Para abrir os notebooks, execute `uv run --locked --with jupyterlab jupyter lab` na raiz.
 
-Em 450 execuções principais, BFGS, Powell e algoritmo genético atingiram o alvo $F-F_{\mathrm{ref}}\le10^{-6}$ em todas as suas execuções. BFGS teve o menor custo mediano, com 21 a 30 avaliações da função por cenário e contagem separada de gradientes. Com pesos iguais para DNS e continuidade, a correção espacial reduziu o objetivo ponderado em **2,84%** e o MSE no DNS reservado em **4,45%** frente à correção uniforme, com aumento do erro frente à Fine.
+A compilação do artigo usa os resultados arquivados. As dependências LaTeX e os comandos de pós-processamento e compilação estão no [README do artigo](docs/Artigo_latex/README.md).
 
-- [Resumo por método e cenário](results/exp03/summary.csv) e [execuções individuais](results/exp03/runs.csv)
-- [Referência certificada](results/exp03/reference.csv) e [proveniência](results/exp03/metadata.json)
-- [Sensibilidade](results/exp03/sensitivity_summary.csv) e [curvas de convergência](results/exp03/figures/)
-- [Validação DNS](results/exp03/physical_validation.csv) e [cobertura de Pareto](results/exp03/pareto_coverage.csv)
+## Organização do repositório
 
-Os tempos medem o ajuste quadrático reduzido. A validação se limita ao BFS no Reynolds estudado.
+- [`notebooks/`](notebooks/) apresenta as etapas experimentais e os resultados.
+- [`configs/`](configs/) define cenários, orçamentos e parâmetros das rodadas.
+- [`src/pinn_optimization/`](src/pinn_optimization/) reúne os operadores físicos, a formulação e as interfaces de execução. Os otimizadores ficam em [`src/classical_methods/`](src/classical_methods/) e [`src/heuristic_methods/`](src/heuristic_methods/).
+- [`results/`](results/) reúne resultados, figuras e metadados das execuções.
+- [`tests/`](tests/) verifica a formulação quadrática, os otimizadores e as métricas de Pareto.
 
-## Código
+## Autor e contato
 
-- [`src/pinn_optimization/`](src/pinn_optimization/) reúne os operadores dos campos, a formulação dos objetivos e a CLI do benchmark.
-- [`src/classical_methods/`](src/classical_methods/) e [`src/heuristic_methods/`](src/heuristic_methods/) contêm as implementações dos métodos.
-- [`tests/`](tests/) verifica a referência quadrática, os limites e os contadores dos métodos.
+Matheus da Silva Borges · [matheussilva.borges@discente.ufcat.edu.br](mailto:matheussilva.borges@discente.ufcat.edu.br)
