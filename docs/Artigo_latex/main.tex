@@ -113,20 +113,10 @@
 % --- Resumo ---
 
 \begin{abstract}
-\noindent Ajustamos cinco intensidades axiais para modular a correção de
-velocidade de uma rede informada pela física (PINN) em um escoamento sobre
-um degrau a \(Re_h=5100\). O ajuste é uma quadrática convexa com
-restrições de caixa e combina o erro frente à malha fina (Fine), o
-resíduo de continuidade e o erro frente à simulação numérica direta
-(DNS). Comparamos Powell, BFGS, algoritmo genético real, recozimento
-simulado e colônia de vagalumes em 450 execuções de três cenários.
-Powell, BFGS e o genético atingiram o alvo \(F-F_{\rm ref}\le10^{-6}\)
-em todas as execuções. BFGS teve o menor custo mediano. Com pesos iguais
-para DNS e continuidade (S2), a correção espacial reduziu \(F\) em
-2,84\% e o erro quadrático médio (MSE) no DNS reservado em 4,45\%
-frente à correção uniforme, com aumento do erro Fine. Na grade amostrada,
-alguma solução espacial dominou 127 de 142 soluções uniformes distintas
-(89,44\%) na comparação conjunta dos três objetivos.
+\noindent A correção de campos de dinâmica dos fluidos computacional (CFD) por redes neurais informadas pela física (PINNs) pode apresentar diferentes compromissos entre fidelidade numérica e consistência física ao longo do domínio. Neste trabalho, propõe-se a otimização multiobjetivo da intensidade espacial de correção dos campos de velocidade em um escoamento sobre um degrau (BFS), com número de Reynolds \(Re_h=5100\). O problema é formulado como uma programação quadrática convexa com cinco variáveis de decisão e restrições de caixa, considerando o erro em relação à malha refinada, o resíduo de continuidade e a discrepância frente à simulação numérica direta (DNS). São comparados os métodos de Powell, BFGS, algoritmo genético real, recozimento simulado e colônia de vagalumes, totalizando 450 execuções em três cenários de ponderação. Os métodos de Powell, BFGS e algoritmo genético atingiram a tolerância de otimalidade de \(F-F_{\rm ref}\le10^{-6}\)
+em todas as execuções, destacando-se o BFGS pelo menor custo computacional mediano. No cenário que prioriza DNS e continuidade, a correção espacial reduziu a função objetivo em
+2,84\% e o erro quadrático médio nos perfis DNS reservados em 4,45\%, em relação à correção uniforme, com aumento do erro frente à malha refinada. A análise de Pareto demonstrou que
+89,44\% das soluções uniformes distintas amostradas foram dominadas por soluções espaciais. Os resultados evidenciam o potencial da modulação espacial para melhorar o compromisso entre fidelidade numérica e consistência física.
 
 \smallskip
 \noindent\textbf{Palavras-chave}\quad Otimização com restrições, PINN,
@@ -137,8 +127,9 @@ métodos clássicos, meta-heurísticas, escoamento sobre degrau.
 \vspace{0.4cm}
 
 \section{Introdução}
-O refinamento de malha em dinâmica dos fluidos computacional (CFD)
-aumenta a resolução espacial e o trabalho para repetir simulações.
+O refinamento de malhas em simulações de dinâmica dos fluidos computacional (CFD) 
+permite aumentar a resolução espacial dos fenômenos físicos, geralmente 
+ao custo de maior esforço computacional.
 Uma estratégia \emph{coarse-to-fine} estima a discrepância de
 velocidade entre duas discretizações das equações de Navier--Stokes
 com médias de Reynolds (RANS). No escoamento sobre um degrau

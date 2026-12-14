@@ -34,6 +34,7 @@ def objective_fine(fields, intensity, *, u_ref=1.0):
 
     residual = coarse[valid] - fine[valid]
     delta = pinn[valid] - coarse[valid]
+    # Realiza-se a normalização por u_ref
     error = (residual + intensity * delta) / u_ref
     return float(np.mean(np.sum(error**2, axis=1)))
 
