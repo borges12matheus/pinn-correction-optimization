@@ -481,15 +481,10 @@ probabilidade \(0{,}2\) e índice \(\eta_m=20\). \\
 \section{Implementação computacional e protocolo}\label{sec:protocolo}
 
 \subsection{Ambiente e organização dos códigos}
-Os experimentos foram executados em uma máquina equipada
-com processador AMD Ryzen 5 5500, 32~GB de memória RAM,
-sistema operacional Linux \texttt{7.0.0-44-generic} de 64 bits e Python 3.10.20.
-Em ambos, o OpenBLAS usou uma thread. Na rodada pareada, os limites
-para OpenMP e Intel Math Kernel Library (MKL) também foram fixados
-em uma thread. O EXP-04 registra o mesmo modelo de processador,
-sistema e versão do Python, com os três limites de threads da
-rodada pareada. A capacidade de memória de acesso aleatório (RAM)
-das máquinas ficou sem registro nos metadados.
+Os experimentos foram executados em uma máquina equipada com processador AMD Ryzen 5 5500, 
+32 GB de memória RAM, sistema operacional Linux 7.0.0-44-generic de 64 bits e Python 3.10.20. 
+O OpenBLAS foi configurado para utilizar uma única thread. Na rodada pareada do EXP-03 e no EXP-04, 
+os limites de execução do OpenMP e da Intel Math Kernel Library (MKL) também foram fixados em uma thread.
 
 As implementações dos métodos estão em \path{src/classical_methods}
 e \path{src/heuristic_methods}. Os módulos em
